@@ -1,0 +1,174 @@
+/* ============================================================
+   Keepsake Deck — Finished tab (design study direction D)
+   A stack of thank-you polaroids: newest on top, the rest fanned
+   behind. Swipe / arrows to flip through; tap the front to read
+   the brand's private note.
+   ============================================================ */
+.deck {
+  min-height: 100%;
+  padding: 22px 16px 30px;
+  background:
+    radial-gradient(120% 70% at 50% 8%, #fbf7ff 0%, #f4eefb 52%, #efe7f7 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.deck__count {
+  font: 600 13px/1 -apple-system, system-ui, sans-serif;
+  letter-spacing: 0.02em;
+  color: #7a5cf6;
+  margin-top: 4px;
+}
+.deck__sub {
+  font: 500 12.5px/1 -apple-system, system-ui, sans-serif;
+  color: #9aa0a6;
+  margin-top: 6px;
+  margin-bottom: 22px;
+}
+
+/* ---- stage + fanned layers ---- */
+.deck__stage {
+  position: relative;
+  width: 100%;
+  height: 332px;
+  perspective: 1400px;
+  display: flex;
+  justify-content: center;
+}
+.deck__layer {
+  position: absolute;
+  top: 0;
+  left: 50%;
+}
+/* Scale the 320×400 polaroid down to fit the phone, like the wall did.
+   The fan tilt comes from the layer transform, so the polaroid itself
+   stays untilted (scale only). */
+.deck .pc-polaroid {
+  transform: scale(0.72);
+  transform-origin: center top;
+}
+.deck__layer--back2 {
+  transform: translateX(-50%) translate(22px, 18px) rotate(6deg) scale(0.9);
+  opacity: 0.88;
+  filter: saturate(0.96) brightness(0.99);
+}
+.deck__layer--back1 {
+  transform: translateX(-50%) translate(-19px, 10px) rotate(-5deg) scale(0.95);
+  opacity: 0.95;
+}
+.deck__layer--front {
+  transform: translateX(-50%) translateX(var(--dx, 0)) rotate(var(--rot, 0deg));
+  transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+  z-index: 3;
+  cursor: grab;
+  touch-action: pan-y;
+  -webkit-tap-highlight-color: transparent;
+}
+.deck__layer--front.is-dragging { transition: none; cursor: grabbing; }
+.deck__layer--front:focus-visible { outline: none; }
+.deck__layer--front:focus-visible .deck__flip {
+  box-shadow: 0 0 0 3px rgba(122, 92, 246, 0.5);
+  border-radius: 6px;
+}
+
+/* ---- flip (front face = polaroid, back face = private note) ---- */
+.deck__flip {
+  position: relative;
+  width: 230px;
+  height: 300px;
+  transform-style: preserve-3d;
+  transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.deck__flip.is-flipped { transform: rotateY(180deg); }
+.deck__face {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.deck__face--back { transform: rotateY(180deg); }
+/* The back note reuses the polaroid box; neutralize the photo-card scale
+   so the note fills the same footprint as the front. */
+.deck__face--back .pc-polaroid--back {
+  transform: scale(0.72);
+  transform-origin: center top;
+}
+
+/* ---- arrows ---- */
+.deck__arrow {
+  position: absolute;
+  top: 42%;
+  z-index: 5;
+  width: 36px; height: 36px;
+  border-radius: 50%;
+  border: 0;
+  background: rgba(255, 255, 255, 0.92);
+  color: #5a4a7a;
+  font-size: 22px;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(60, 40, 100, 0.18);
+  transition: transform 0.12s ease, opacity 0.12s ease;
+}
+.deck__arrow:hover { transform: scale(1.08); }
+.deck__arrow:active { transform: scale(0.96); }
+.deck__arrow:disabled { opacity: 0; pointer-events: none; }
+.deck__arrow--prev { left: 2px; }
+.deck__arrow--next { right: 2px; }
+
+/* ---- meta + hint + dots ---- */
+.deck__meta {
+  margin: 28px 0 0;
+  text-align: center;
+  font: 500 14px/1.45 -apple-system, system-ui, sans-serif;
+  color: #5a5f67;
+}
+.deck__brand { font-weight: 600; color: #1a1a1f; }
+.deck__date { display: block; margin-top: 3px; font-size: 12px; color: #aab0b7; }
+
+.deck__hint {
+  margin-top: 14px;
+  border: 0;
+  background: rgba(122, 92, 246, 0.1);
+  color: #6a4af0;
+  font: 600 12.5px/1 -apple-system, system-ui, sans-serif;
+  padding: 9px 16px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 0.14s ease;
+}
+.deck__hint:hover { background: rgba(122, 92, 246, 0.16); }
+
+.deck__dots {
+  display: flex;
+  gap: 6px;
+  justify-content: center;
+  margin-top: 20px;
+}
+.deck__dots i {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: #d3d0dd;
+  transition: width 0.2s ease, background 0.2s ease;
+}
+.deck__dots i.on { background: #7a5cf6; width: 18px; border-radius: 3px; }
+
+/* While the takeover scrim is up (and not fading out), hide the deck so the
+   translucent scrim has nothing to leak through — mirrors the wall behavior. */
+.deck { transition: opacity 0.4s ease; }
+.phone:has(.tyt-scrim:not(.tyt-scrim--out)) .deck { opacity: 0; transition: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .deck__layer--front,
+  .deck__flip,
+  .deck__dots i,
+  .deck { transition: none; }
+}
+.deck__layer--front.is-reduced,
+.deck__layer--front.is-reduced .deck__flip { transition: none; }
